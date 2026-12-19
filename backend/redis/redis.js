@@ -1,7 +1,8 @@
+import "dotenv/config"
 import Redis from "ioredis"
 
 const redis = new Redis({
-  port: 6380,
+  port: process.env.REDIS_PORT,
   host: "127.0.0.1"
 })
 

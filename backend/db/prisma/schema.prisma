@@ -1,0 +1,12 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../db/prisma"
+}
+
+model Driver {
+  id String @id @db.Uuid
+}
