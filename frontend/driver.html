@@ -1,0 +1,47 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Book an Auto - Driver</title>
+</head>
+
+<body>
+
+    <h1>Driver Dashboard</h1>
+
+    <h3>Driver ID: driver_001</h3>
+
+    <h3>Status: <div id="status">get status </div></h3>
+
+    <button onclick="updateStatus('online')">
+        Go Online
+    </button>
+
+    <button onclick="updateStatus('offline')">
+        Go Offline
+    </button>
+
+    <script>
+        async function updateStatus(status) {
+            try {
+                const response = await fetch(
+                    `http://localhost:4000/driver/${status}`,
+                    {
+                        method: "POST"
+                    }
+                );
+
+                const data = await response.json();
+
+                document.getElementById("status").innerText =
+                    data.status;
+
+            } catch (error) {
+                console.error(error);
+                alert("Could not connect to server!");
+            }
+        }
+    </script>
+
+</body>
+</html>
