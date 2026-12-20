@@ -1,30 +1,30 @@
 import "dotenv/config"
 import express from "express"
+import cors from "cors"
+import { createServer } from "http"
+import { Server } from "socket.io"
 import { redis } from "../redis/redis.js"
 import { prisma } from "../db/db.js"
 
 const app = express()
+const server = createServer(app)
+const io = new Server(server);
 const PORT = process.env.SERVER_PORT
 
-app.get("/", async (req, res) => {
-  await redis.set("1", "redissss")
-  res.send("hi")
+app.use(cors())
+
+io.on("connection", (socket) => {
+  console.log(`${socket.id} joined!`)
+  console.log(`${socket.rooms} is the client's room!`) // shows every client is assigned a room by default when it first connects
+  socket.on("coor", async (coor) => {
+    console.log(coor)
+    await redis.set("loc", JSON.stringify(coor))
+  })
+});
+
+app.get("/", (req, res) => {
 })
 
-app.get("/redis", async (req, res) => {
-  const val = await redis.get('1')
-  res.send(val)
-})
-
-app.get("/db", async (req, res) => {
-  const driver = await prisma.driver.create({
-    data: {
-      id: "Ravi",
-    },
-  });
-  console.log(driver)
-})
-
-app.listen(PORT, () => {
-  console.log(`App listening on port ${PORT}`)
-})
+server.listen(PORT, () => {
+  console.log(`Server listening on port ${PORT}`)
+});
