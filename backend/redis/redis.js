@@ -7,7 +7,7 @@ const redis = new Redis({
 })
 
 redis.on("connect", () => {
-  console.log('Redis connected!')
+  console.log('Redis client connected to redis!')
 })
 
 redis.on("error", (err) => {
