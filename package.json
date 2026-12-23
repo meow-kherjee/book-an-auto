@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "socket.io-client": "^4.8.4"
+  }
+}

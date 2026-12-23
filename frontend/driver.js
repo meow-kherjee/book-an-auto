@@ -1,76 +1,61 @@
-const socket = io("http://localhost:4000");
+// we do need react for the imports to work properlyyy :(
+const online = document.getElementById("online");
+const offline = document.getElementById("offline");
 
-let gpsIntervalId = null;
-let isSending = false;
+const socket = io("http://localhost:8000", {
+  autoConnect: false,
+});
 
 socket.on("connect", () => {
-  console.log("Socket.IO connected!", socket.id);
+  console.log(`Driver: ${socket.id} is online!`);
 });
 
 socket.on("disconnect", () => {
-  console.log("Socket.IO disconnected!");
-  stopGPS();
+  console.log("Driver is offline!");
 });
 
-socket.on("GPS_SAVED", (response) => {
+socket.on("GPS_PING_RESPONSE", (response) => {
   console.log("Redis storage response:", response);
 });
 
-let offset=0;
-function sendCurrentGPS() {
-  if (!("geolocation" in navigator) || isSending) return;
-  isSending = true;
+let offset = 0;
 
-  navigator.geolocation.getCurrentPosition(
-    (pos) => {
-      const coor = {
-        lat: pos.coords.latitude+offset,
-        lng: pos.coords.longitude,
-      };
-      socket.emit("GPS_UPDATE", coor);
-      isSending = false;
-    },
-    (err) => {
-      console.error("GPS error:", err.message);
-      isSending = false;
-    },
-    { enableHighAccuracy: true, maximumAge: 0, timeout: 2500 }
-  );
+function getCurrentLoc() {
+  if ("geolocation" in navigator) {
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const coor = {
+          lat: pos.coords.latitude + offset,
+          lng: pos.coords.longitude,
+        };
+        socket.emit("GPS_PING", coor);
+      },
+      (err) => {
+        console.error("GPS error:", err);
+      },
+      {
+        enableHighAccuracy: true,
+        maximumAge: 0,
+        timeout: 2500,
+      }
+    );
+  }
   offset++;
 }
 
-function startGPS() {
-  if (gpsIntervalId !== null) return; // already running
-  sendCurrentGPS(); // send immediately on going online
-  gpsIntervalId = setInterval(sendCurrentGPS, 3000);
+let gpsPingInterval = null;
+
+function startGpsPing() {
+  if (gpsPingInterval !== null) return;
+  socket.connect();
+  gpsPingInterval = setInterval(getCurrentLoc, 3000);
 }
 
-function stopGPS() {
-  if (gpsIntervalId !== null) {
-    clearInterval(gpsIntervalId);
-    gpsIntervalId = null;
-  }
-  isSending = false;
+function stopGpsPing() {
+  socket.disconnect();
+  clearInterval(gpsPingInterval);
+  gpsPingInterval = null;
 }
 
-async function updateStatus(status) {
-  try {
-    const response = await fetch(`http://localhost:4000/driver/${status}`, {
-      method: "POST",
-    });
-    const data = await response.json();
-
-    document.getElementById("status").innerText = data.status;
-
-    if (data.status === "online") {
-      startGPS();
-    } else {
-      stopGPS();
-    }
-  } catch (error) {
-    console.error(error);
-    alert("Could not connect to server!");
-  }
-}
-
-
+online.addEventListener("click", startGpsPing);
+offline.addEventListener("click", stopGpsPing);

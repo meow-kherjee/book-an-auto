@@ -1,28 +1,17 @@
-
 <!DOCTYPE html>
 <html>
 <head>
     <title>Book an Auto - Driver</title>
 </head>
-
 <body>
 
     <h1>Driver Dashboard</h1>
-
     <h3>Driver ID: driver_001</h3>
 
-    <h3>Status: <div id="status">get status </div></h3>
+    <button id="online">Go Online</button>
+    <button id="offline">Go Offline</button>
 
-    <button onclick="updateStatus('online')">
-        Go Online
-    </button>
-
-    <button onclick="updateStatus('offline')">
-        Go Offline
-    </button>
-     <!-- Socket.IO client (using CDN) -->
-    <script src="https://cdn.socket.io/4.8.4/socket.io.min.js"></script>
-
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
     <script src="./driver.js"></script>
 
 </body>
