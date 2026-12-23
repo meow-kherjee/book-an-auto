@@ -10,7 +10,7 @@ const app = express();
 const server = createServer(app);
 const io = new Server(server, {
   cors: {
-    origin: "*", // should change it later
+    origin: "http://localhost:5173", //default react url
   },
 });
 
